@@ -5,7 +5,11 @@ import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import { watch } from 'vue' // 需要引入 watch
 
+// 进度条
+import { NProgress } from 'nprogress-v2/dist/index.js'
+
 // 样式
+import 'nprogress-v2/dist/index.css' // 进度条样式
 import 'virtual:group-icons.css' //代码组样式
 import './style/index.css' //自定义样式
 
@@ -15,6 +19,8 @@ import ArticleMetadata from "./components/ArticleMetadata.vue" //字数阅读时
 import HomeUnderline from "./components/HomeUnderline.vue" // 首页下划线
 import xgplayer from "./components/xgplayer.vue" //西瓜播放器
 import Linkcard from "./components/Linkcard.vue" //链接卡片
+
+import { inBrowser } from 'vitepress'
 
 // 彩虹背景动画样式
 let homePageStyle: HTMLStyleElement | undefined
@@ -30,7 +36,18 @@ export default {
     app.component('HomeUnderline' , HomeUnderline) // 首页下划线
     app.component('xgplayer' , xgplayer) //西瓜播放器
     app.component('Linkcard' , Linkcard) //链接卡片
-
+    
+     // 切换路由进度条
+    if (inBrowser) {
+      NProgress.configure({ showSpinner: false })
+      router.onBeforeRouteChange = () => {
+        NProgress.start() // 开始进度条
+      }
+      router.onAfterRouteChange = () => {
+         NProgress.done() // 停止进度条
+       }
+    }
+    
     if (typeof window !== 'undefined') {
       watch(
         () => router.route.data.relativePath,
@@ -38,6 +55,7 @@ export default {
         { immediate: true },
       )
     }
+    
   }
   
 } satisfies Theme
